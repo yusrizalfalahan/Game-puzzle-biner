@@ -1,0 +1,3020 @@
+<!doctype html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Binary to Decimal Puzzle</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Arial', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100%;
+      overflow-x: hidden;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    .game-container {
+      width: 100%;
+      max-width: 1920px;
+      margin: 0 auto;
+      padding: 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 30px;
+    }
+
+    /* Top Header Layout */
+    .top-header {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    .level-display {
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 18px;
+      padding: 20px 35px;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      min-width: 200px;
+    }
+
+    .level-label {
+      font-size: 16px;
+      font-weight: 700;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .level-value {
+      font-size: 42px;
+      font-weight: 900;
+      color: #667eea;
+    }
+
+    .score-display {
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 18px;
+      padding: 20px 35px;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      min-width: 200px;
+    }
+
+    .score-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .stat-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .stat-label {
+      font-size: 16px;
+      font-weight: 700;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .stat-value {
+      font-size: 36px;
+      font-weight: 900;
+      color: #667eea;
+    }
+
+    .score-value {
+      color: #10b981;
+    }
+
+    /* Center Control Panel */
+    .control-panel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      margin: 20px 0;
+    }
+
+    .timer-display-center {
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 25px;
+      padding: 25px 60px;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      min-width: 300px;
+      transition: all 0.3s ease;
+    }
+
+    .timer-display-center.sticky-top {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      animation: slideDown 0.3s ease;
+      z-index: 1000;
+      pointer-events: none;
+    }
+
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translateX(-50%) translateY(-20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+      }
+    }
+
+    .timer-label {
+      font-size: 20px;
+      font-weight: 700;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .timer-value {
+      font-size: 64px;
+      font-weight: 900;
+      color: #f59e0b;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .game-button {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: white;
+      border: none;
+      padding: 25px 80px;
+      font-size: 32px;
+      font-weight: 800;
+      border-radius: 60px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 10px 30px rgba(16, 185, 129, 0.4);
+      font-family: inherit;
+      min-width: 350px;
+      text-align: center;
+    }
+
+    .game-button:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 40px rgba(16, 185, 129, 0.6);
+    }
+
+    .game-button:active {
+      transform: translateY(-2px);
+    }
+
+    .btn-restart {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      box-shadow: 0 10px 30px rgba(245, 158, 11, 0.4);
+      padding: 20px 70px;
+      font-size: 28px;
+    }
+
+    .btn-restart:hover {
+      box-shadow: 0 15px 40px rgba(245, 158, 11, 0.6);
+    }
+
+    .btn-stop {
+      background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+      box-shadow: 0 10px 30px rgba(239, 68, 68, 0.4);
+    }
+
+    .btn-stop:hover {
+      box-shadow: 0 15px 40px rgba(239, 68, 68, 0.6);
+    }
+
+    /* Game Area - Picture Left, Board Center, Pieces Right */
+    .game-area {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 2fr 1.5fr 1.5fr;
+      gap: 25px;
+      max-width: 1920px;
+      align-items: start;
+    }
+
+    /* Picture Progress - Large Left Display */
+    .picture-section {
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 25px;
+      padding: 35px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      height: fit-content;
+    }
+
+    .section-title {
+      font-size: 28px;
+      font-weight: 800;
+      color: #667eea;
+      margin: 0 0 20px 0;
+      text-align: center;
+    }
+
+    .preview-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+      background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+      padding: 25px;
+      border-radius: 20px;
+      box-shadow: inset 0 4px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .preview-cell {
+      aspect-ratio: 1;
+      border-radius: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 52px;
+      font-weight: 900;
+      color: white;
+      background: linear-gradient(135deg, #cbd5e1 0%, #94a3b8 100%);
+      transition: all 0.5s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .preview-cell.unlocked {
+      animation: revealBox 0.6s ease;
+    }
+
+    .preview-cell.unlocked .preview-image {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 300%;
+      height: 300%;
+      z-index: 1;
+      object-fit: cover;
+    }
+
+    .preview-number {
+      position: relative;
+      z-index: 2;
+      color: white;
+      text-shadow: 3px 3px 8px rgba(0, 0, 0, 0.8);
+      background: rgba(0, 0, 0, 0.3);
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 15px;
+    }
+
+    .preview-cell.unlocked .preview-number {
+      display: none;
+    }
+
+    .board-section,
+    .pieces-section {
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 25px;
+      padding: 25px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      height: fit-content;
+    }
+
+    .puzzle-board {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .board-slot {
+      background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+      border: 4px dashed #93c5fd;
+      border-radius: 18px;
+      aspect-ratio: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .board-slot.drag-over {
+      background: linear-gradient(135deg, #bfdbfe 0%, #93c5fd 100%);
+      border-color: #3b82f6;
+      border-width: 6px;
+      transform: scale(1.05);
+      box-shadow: 0 10px 30px rgba(59, 130, 246, 0.5);
+    }
+
+    .board-slot.matched {
+      background: linear-gradient(135deg, #86efac 0%, #4ade80 100%);
+      border-color: #22c55e;
+      border-style: solid;
+      animation: successPulse 0.6s ease;
+    }
+
+    .board-slot.error {
+      background: linear-gradient(135deg, #fca5a5 0%, #f87171 100%);
+      border-color: #ef4444;
+      animation: errorShake 0.5s ease;
+    }
+
+    .board-slot.selected {
+      border-color: #8b5cf6;
+      border-width: 6px;
+      border-style: solid;
+      box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.3);
+    }
+
+    .drag-clone {
+      position: fixed;
+      z-index: 10000;
+      pointer-events: none;
+      opacity: 0.9;
+      transform: scale(1.2);
+      transition: none;
+    }
+
+    .touch-highlight {
+      position: fixed;
+      width: 80px;
+      height: 80px;
+      border: 4px solid #10b981;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(16, 185, 129, 0.3) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 9998;
+      animation: pulseRing 1s ease-in-out infinite;
+    }
+
+    @keyframes pulseRing {
+
+      0%,
+      100% {
+        transform: translate(-50%, -50%) scale(1);
+        opacity: 1;
+      }
+
+      50% {
+        transform: translate(-50%, -50%) scale(1.3);
+        opacity: 0.5;
+      }
+    }
+
+    .binary-text {
+      font-size: 28px;
+      font-weight: 900;
+      color: #3b82f6;
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+      letter-spacing: 2px;
+      position: relative;
+      z-index: 2;
+      word-wrap: break-word;
+      text-align: center;
+      line-height: 1.2;
+    }
+
+    /* Responsive binary text size based on digit count */
+    .binary-text.digits-5 {
+      font-size: 24px;
+      letter-spacing: 1px;
+    }
+
+    .binary-text.digits-6 {
+      font-size: 20px;
+      letter-spacing: 1px;
+    }
+
+    .binary-text.digits-7 {
+      font-size: 18px;
+      letter-spacing: 0.5px;
+    }
+
+    .binary-label {
+      font-size: 13px;
+      color: #64748b;
+      margin-top: 6px;
+      font-weight: 700;
+      position: relative;
+      z-index: 2;
+    }
+
+    .matched-display {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 48px;
+      font-weight: 900;
+      color: white;
+      text-shadow: 4px 4px 10px rgba(0, 0, 0, 0.5);
+      z-index: 3;
+      animation: popScale 0.5s ease;
+    }
+
+    .puzzle-image {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 15px;
+      z-index: 1;
+      animation: fadeInImage 0.8s ease;
+    }
+
+    /* Puzzle Pieces */
+    .pieces-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .puzzle-piece {
+      background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+      border-radius: 18px;
+      padding: 18px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 8px 25px rgba(251, 191, 36, 0.4);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      aspect-ratio: 1;
+      position: relative;
+      overflow: hidden;
+      border: 4px solid transparent;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .puzzle-piece::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+      transform: rotate(45deg);
+      transition: all 0.5s ease;
+    }
+
+    .puzzle-piece:hover::before {
+      left: 100%;
+    }
+
+    .puzzle-piece:hover {
+      transform: translateY(-8px) scale(1.08);
+      box-shadow: 0 15px 40px rgba(251, 191, 36, 0.6);
+    }
+
+    .puzzle-piece.selected {
+      border-color: #8b5cf6;
+      border-width: 6px;
+      box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.4), 0 15px 40px rgba(251, 191, 36, 0.6);
+      transform: scale(1.1);
+    }
+
+    .puzzle-piece.dragging-touch {
+      position: fixed;
+      z-index: 9999;
+      opacity: 0.9;
+      transform: scale(1.2) rotate(5deg);
+      pointer-events: none;
+      transition: none;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+
+    .puzzle-piece.long-press-active {
+      animation: pressAnimation 0.3s ease;
+    }
+
+    @keyframes pressAnimation {
+
+      0%,
+      100% {
+        transform: scale(1);
+      }
+
+      50% {
+        transform: scale(1.15);
+      }
+    }
+
+    .puzzle-piece.used {
+      opacity: 0.3;
+      cursor: not-allowed;
+      pointer-events: none;
+      filter: grayscale(100%);
+    }
+
+    .piece-number {
+      font-size: 42px;
+      font-weight: 900;
+      color: white;
+      text-shadow: 4px 4px 8px rgba(0, 0, 0, 0.3);
+      position: relative;
+      z-index: 1;
+    }
+
+    .piece-label {
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.95);
+      margin-top: 8px;
+      font-weight: 700;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0);
+      background: white;
+      padding: 60px 90px;
+      border-radius: 35px;
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.5);
+      text-align: center;
+      z-index: 3000;
+      opacity: 0;
+    }
+
+    .toast.show {
+      animation: toastPop 0.5s ease forwards;
+    }
+
+    .toast-icon {
+      font-size: 100px;
+      margin-bottom: 20px;
+    }
+
+    .toast-text {
+      font-size: 48px;
+      font-weight: 900;
+      margin: 0;
+    }
+
+    .toast.success .toast-text {
+      color: #10b981;
+    }
+
+    .toast.error .toast-text {
+      color: #ef4444;
+    }
+
+    .toast.countdown {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      padding: 80px 100px;
+    }
+
+    .toast.countdown .toast-icon {
+      font-size: 140px;
+    }
+
+    .toast.countdown .toast-text {
+      color: white;
+      font-size: 36px;
+      margin-top: 20px;
+    }
+
+    /* Picture Reveal Modal */
+    .picture-reveal-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.9);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 5000;
+      animation: fadeIn 0.5s ease;
+    }
+
+    .picture-reveal-modal.show {
+      display: flex;
+    }
+
+    .picture-reveal-content {
+      background: white;
+      padding: 40px;
+      border-radius: 30px;
+      text-align: center;
+      max-width: 600px;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+      animation: rewardPop 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+      position: relative;
+    }
+
+    .picture-reveal-title {
+      font-size: 36px;
+      font-weight: 900;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin: 0 0 20px 0;
+    }
+
+    .picture-reveal-image {
+      width: 100%;
+      max-width: 500px;
+      height: auto;
+      aspect-ratio: 1;
+      border-radius: 20px;
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+      margin: 20px auto;
+      animation: pictureZoom 1s ease;
+    }
+
+    .picture-reveal-image svg {
+      width: 100%;
+      height: 100%;
+      border-radius: 20px;
+    }
+
+    @keyframes pictureZoom {
+      0% {
+        transform: scale(0) rotate(-10deg);
+        opacity: 0;
+      }
+
+      50% {
+        transform: scale(1.1) rotate(5deg);
+      }
+
+      100% {
+        transform: scale(1) rotate(0deg);
+        opacity: 1;
+      }
+    }
+
+    .picture-reveal-message {
+      font-size: 24px;
+      font-weight: 700;
+      color: #667eea;
+      margin: 20px 0;
+    }
+
+    .picture-reveal-button {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: white;
+      border: none;
+      padding: 18px 50px;
+      font-size: 20px;
+      font-weight: 800;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 8px 25px rgba(16, 185, 129, 0.4);
+      font-family: inherit;
+      margin-top: 10px;
+    }
+
+    .picture-reveal-button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 35px rgba(16, 185, 129, 0.6);
+    }
+
+    /* Reward Modal */
+    .reward-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.85);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 4000;
+      animation: fadeIn 0.5s ease;
+    }
+
+    .reward-modal.show {
+      display: flex;
+    }
+
+    .reward-content {
+      background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+      padding: 20px 30px;
+      border-radius: 20px;
+      text-align: center;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+      animation: rewardPop 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+      max-width: 450px;
+      position: relative;
+    }
+
+    .reward-close-btn {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      background: rgba(255, 255, 255, 0.9);
+      border: none;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 900;
+      color: #f59e0b;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+      font-family: inherit;
+    }
+
+    .reward-close-btn:hover {
+      background: white;
+      transform: rotate(90deg) scale(1.1);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+    }
+
+    .reward-trophy {
+      font-size: 50px;
+      animation: trophyBounce 1s ease infinite;
+      margin-bottom: 8px;
+    }
+
+    .reward-title {
+      font-size: 24px;
+      font-weight: 900;
+      color: white;
+      margin: 0 0 5px 0;
+      text-shadow: 4px 4px 8px rgba(0, 0, 0, 0.3);
+    }
+
+    .reward-subtitle {
+      font-size: 14px;
+      color: white;
+      margin: 0 0 12px 0;
+      font-weight: 600;
+      opacity: 0.95;
+    }
+
+    .reward-stats {
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 12px;
+      padding: 12px;
+      margin: 12px 0;
+      backdrop-filter: blur(10px);
+    }
+
+    .reward-stat-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 5px 0;
+      border-bottom: 2px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .reward-stat-row:last-child {
+      border-bottom: none;
+    }
+
+    .reward-stat-label {
+      font-size: 13px;
+      color: white;
+      font-weight: 600;
+    }
+
+    .reward-stat-value {
+      font-size: 18px;
+      color: white;
+      font-weight: 900;
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+    }
+
+    .reward-stars {
+      font-size: 32px;
+      margin: 10px 0;
+      letter-spacing: 6px;
+    }
+
+    .reward-message {
+      font-size: 13px;
+      color: white;
+      margin: 10px 0;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    .reward-buttons {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .reward-button {
+      background: white;
+      color: #f59e0b;
+      border: none;
+      padding: 10px 28px;
+      font-size: 14px;
+      font-weight: 800;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+      font-family: inherit;
+    }
+
+    .reward-button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .reward-button.next {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: white;
+    }
+
+    .reward-button.retry {
+      background: linear-gradient(135deg, #64748b 0%, #475569 100%);
+      color: white;
+    }
+
+    .reward-back-button {
+      position: absolute;
+      bottom: -50px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.95);
+      color: #f59e0b;
+      border: none;
+      padding: 10px 35px;
+      font-size: 14px;
+      font-weight: 800;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+      font-family: inherit;
+    }
+
+    .reward-back-button:hover {
+      background: white;
+      transform: translateX(-50%) translateY(-3px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Animations */
+    @keyframes toastPop {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0);
+      }
+
+      50% {
+        transform: translate(-50%, -50%) scale(1.1);
+      }
+
+      100% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+      }
+    }
+
+    @keyframes successPulse {
+
+      0%,
+      100% {
+        transform: scale(1);
+      }
+
+      50% {
+        transform: scale(1.08);
+      }
+    }
+
+    @keyframes errorShake {
+
+      0%,
+      100% {
+        transform: translateX(0);
+      }
+
+      25% {
+        transform: translateX(-15px);
+      }
+
+      75% {
+        transform: translateX(15px);
+      }
+    }
+
+    @keyframes popScale {
+      from {
+        transform: translate(-50%, -50%) scale(0);
+        opacity: 0;
+      }
+
+      to {
+        transform: translate(-50%, -50%) scale(1);
+        opacity: 1;
+      }
+    }
+
+    @keyframes fadeInImage {
+      from {
+        opacity: 0;
+        transform: scale(1.2);
+      }
+
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    @keyframes revealBox {
+      from {
+        transform: scale(0) rotate(180deg);
+        opacity: 0;
+      }
+
+      to {
+        transform: scale(1) rotate(0deg);
+        opacity: 1;
+      }
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+
+      to {
+        opacity: 1;
+      }
+    }
+
+    @keyframes rewardPop {
+      0% {
+        transform: scale(0) rotate(-10deg);
+        opacity: 0;
+      }
+
+      50% {
+        transform: scale(1.1) rotate(5deg);
+      }
+
+      100% {
+        transform: scale(1) rotate(0deg);
+        opacity: 1;
+      }
+    }
+
+    @keyframes trophyBounce {
+
+      0%,
+      100% {
+        transform: translateY(0) rotate(0deg);
+      }
+
+      25% {
+        transform: translateY(-15px) rotate(-5deg);
+      }
+
+      75% {
+        transform: translateY(-10px) rotate(5deg);
+      }
+    }
+
+    /* Responsive for smaller screens */
+    @media (max-width: 1400px) {
+      .game-area {
+        grid-template-columns: 1fr;
+      }
+
+      .picture-section {
+        max-width: 600px;
+        margin: 0 auto;
+      }
+
+      .board-section,
+      .pieces-section {
+        max-width: 500px;
+        margin: 0 auto;
+      }
+
+      .pieces-grid {
+        grid-template-columns: repeat(5, 1fr);
+      }
+    }
+
+    @media (max-width: 768px) {
+      .top-header {
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .level-display,
+      .score-display {
+        width: 100%;
+        max-width: 400px;
+      }
+
+      .stat-label,
+      .level-label,
+      .timer-label {
+        font-size: 14px;
+      }
+
+      .stat-value,
+      .level-value {
+        font-size: 32px;
+      }
+
+      .timer-value {
+        font-size: 48px;
+      }
+
+      .timer-display-center {
+        padding: 20px 40px;
+        min-width: 250px;
+      }
+
+      .game-button {
+        font-size: 24px;
+        padding: 20px 60px;
+        min-width: 280px;
+      }
+
+      .pieces-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+  </style>
+  <style>
+    @view-transition {
+      navigation: auto;
+    }
+  </style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+</head>
+
+<body>
+  <main class="game-container">
+    <!-- Top Header: Level (Left) and Score/Progress (Right) -->
+    <div class="top-header">
+      <!-- Level Display - Kiri Atas -->
+      <div class="level-display">
+        <div class="level-label">
+          🎯 LEVEL
+        </div>
+        <div class="level-value" id="levelDisplay">
+          1
+        </div>
+      </div><!-- Score and Progress Display - Kanan Atas -->
+      <div class="score-display">
+        <div class="score-section">
+          <div class="stat-item">
+            <div class="stat-label">
+              �� SKOR
+            </div>
+            <div class="stat-value score-value" id="scoreDisplay">
+              0
+            </div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-label">
+              📊 PROGRES
+            </div>
+            <div class="stat-value" id="progressDisplay">
+              0/9
+            </div>
+          </div>
+        </div>
+      </div>
+    </div><!-- Control Panel -->
+    <div class="control-panel"><button class="game-button" id="startButton"> <span id="startButtonText">🚀 MULAI</span> </button> <button class="game-button btn-stop" id="stopButton" style="display: none;"> ⏸️ STOP </button> <button class="game-button btn-restart" id="restartButton"> <span id="restartButtonText">🔄 RESTART</span> </button> <!-- Timer Display - Di bawah tombol -->
+      <div class="timer-display-center">
+        <div class="timer-label">
+          ⏱️ WAKTU
+        </div>
+        <div class="timer-value" id="timerDisplay">
+          00:00
+        </div>
+      </div>
+    </div><!-- Game Area: Picture Left, Board Center, Pieces Right -->
+    <div class="game-area">
+      <!-- Picture Progress - Large Left Display -->
+      <section class="picture-section">
+        <h2 class="section-title" id="gameTitle">🖼️ GAMBAR PROGRESS</h2>
+        <div class="preview-grid" id="previewGrid"></div>
+      </section><!-- Puzzle Board - Center -->
+      <section class="board-section">
+        <h2 class="section-title">🎯 PUZZLE BOARD</h2>
+        <div class="puzzle-board" id="puzzleBoard"></div>
+      </section><!-- Puzzle Pieces - Right -->
+      <section class="pieces-section">
+        <h2 class="section-title">🧩 PUZZLE PIECES</h2>
+        <div class="pieces-grid" id="piecesGrid"></div>
+      </section>
+    </div>
+  </main><!-- Toast Notification -->
+  <div id="toastNotification" class="toast"></div><!-- Picture Reveal Modal -->
+  <div id="pictureRevealModal" class="picture-reveal-modal">
+    <div class="picture-reveal-content">
+      <h2 class="picture-reveal-title">🎉 Gambar Lengkap! 🎉</h2>
+      <div class="picture-reveal-image" id="pictureRevealImage"></div>
+      <p class="picture-reveal-message" id="pictureRevealMessage">Selamat! Kamu berhasil menyusun gambar dengan sempurna!</p><button class="picture-reveal-button" onclick="closePictureReveal()">Lanjutkan ✨</button>
+    </div>
+  </div><!-- Reward Modal -->
+  <div id="rewardModal" class="reward-modal">
+    <div class="reward-content"><button class="reward-close-btn" onclick="closeRewardModal()">✕</button>
+      <div class="reward-trophy">
+        🏆
+      </div>
+      <h2 class="reward-title" id="rewardTitle">Selamat!</h2>
+      <p class="reward-subtitle" id="rewardSubtitle">Puzzle Berhasil Diselesaikan!</p>
+      <div class="reward-stars" id="rewardStars">
+        ⭐⭐⭐
+      </div>
+      <div class="reward-stats" id="rewardStats"></div>
+      <p class="reward-message" id="rewardMessage">Kamu berhasil mencocokkan semua kepingan puzzle dengan sempurna! 🎉</p>
+      <div class="reward-buttons" id="rewardButtons"></div><button class="reward-back-button" onclick="closeRewardModal()">⬅️ Kembali</button>
+    </div>
+  </div>
+  <script>
+    const defaultConfig = {
+      background_color: "#667eea",
+      board_color: "#dbeafe",
+      piece_color: "#fbbf24",
+      button_color: "#10b981",
+      text_color: "#ffffff",
+      game_title: "🖼️ GAMBAR PROGRESS",
+      instruction_text: "Seret puzzle pieces ke puzzle board yang sesuai!",
+      start_button_text: "🚀 MULAI",
+      restart_button_text: "🔄 RESTART",
+      success_message: "Perfect Match!",
+      error_message: "Try Again!",
+      complete_message: "Puzzle Complete!"
+    };
+
+    let config = {};
+
+    const gameState = {
+      isActive: false,
+      score: 0,
+      totalScore: 0,
+      matched: 0,
+      startTime: null,
+      timerInterval: null,
+      slots: [],
+      currentLevel: 1,
+      maxLevel: 10,
+      levelsPassed: [],
+      timeLimit: 60,
+      timeRemaining: 60,
+      selectedPiece: null,
+      selectedSlot: null
+    };
+
+    // Touch drag state
+    const touchState = {
+      longPressTimer: null,
+      isDragging: false,
+      draggedElement: null,
+      dragClone: null,
+      touchHighlight: null,
+      startX: 0,
+      startY: 0,
+      offsetX: 0,
+      offsetY: 0
+    };
+
+    // Level configurations - setiap level naik +30 detik
+    const levelConfigs = {
+      1: {
+        pairs: 9,
+        time: 90,
+        distractors: 6,
+        range: [1, 9],
+        name: "Pemula",
+        binaryDigits: 4
+      },
+      2: {
+        pairs: 9,
+        time: 120,
+        distractors: 9,
+        range: [10, 18],
+        name: "Dasar",
+        binaryDigits: 5
+      },
+      3: {
+        pairs: 9,
+        time: 150,
+        distractors: 9,
+        range: [20, 28],
+        name: "Menengah",
+        binaryDigits: 5
+      },
+      4: {
+        pairs: 9,
+        time: 180,
+        distractors: 9,
+        range: [30, 38],
+        name: "Lanjutan",
+        binaryDigits: 6
+      },
+      5: {
+        pairs: 9,
+        time: 210,
+        distractors: 9,
+        range: [40, 48],
+        name: "Mahir",
+        binaryDigits: 6
+      },
+      6: {
+        pairs: 9,
+        time: 240,
+        distractors: 12,
+        range: [50, 58],
+        name: "Ahli",
+        binaryDigits: 6
+      },
+      7: {
+        pairs: 9,
+        time: 270,
+        distractors: 12,
+        range: [60, 68],
+        name: "Master",
+        binaryDigits: 7
+      },
+      8: {
+        pairs: 9,
+        time: 300,
+        distractors: 15,
+        range: [70, 78],
+        name: "Grandmaster",
+        binaryDigits: 7
+      },
+      9: {
+        pairs: 9,
+        time: 330,
+        distractors: 15,
+        range: [80, 88],
+        name: "Legendaris",
+        binaryDigits: 7
+      },
+      10: {
+        pairs: 9,
+        time: 360,
+        distractors: 18,
+        range: [90, 98],
+        name: "Ultimate",
+        binaryDigits: 7
+      }
+    };
+
+    // Gradient colors
+    const pieceColors = [
+      'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)',
+      'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)',
+      'linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)',
+      'linear-gradient(135deg, #fa709a 0%, #fee140 100%)',
+      'linear-gradient(135deg, #30cfd0 0%, #330867 100%)',
+      'linear-gradient(135deg, #a8edea 0%, #fed6e3 100%)',
+      'linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%)',
+      'linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%)',
+      'linear-gradient(135deg, #fbc2eb 0%, #a6c1ee 100%)'
+    ];
+
+    // Puzzle images for each level
+    const puzzleImages = {
+      1: `<svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
+                <rect width="300" height="300" fill="#87CEEB"/>
+                <circle cx="250" cy="50" r="30" fill="#FFD700"/>
+                <rect y="250" width="300" height="50" fill="#90EE90"/>
+                <ellipse cx="150" cy="180" rx="60" ry="70" fill="#FF9966"/>
+                <circle cx="150" cy="120" r="50" fill="#FF9966"/>
+                <path d="M 120 90 L 110 60 L 130 85 Z" fill="#FF9966"/>
+                <path d="M 180 90 L 190 60 L 170 85 Z" fill="#FF9966"/>
+                <ellipse cx="135" cy="115" rx="8" ry="12" fill="white"/>
+                <ellipse cx="135" cy="118" rx="5" ry="8" fill="#2C3E50"/>
+                <ellipse cx="165" cy="115" rx="8" ry="12" fill="white"/>
+                <ellipse cx="165" cy="118" rx="5" ry="8" fill="#2C3E50"/>
+                <path d="M 150 125 L 145 130 L 155 130 Z" fill="#FF6B9D"/>
+                <ellipse cx="150" cy="190" rx="35" ry="40" fill="#FFE4CC"/>
+                <ellipse cx="125" cy="240" rx="15" ry="20" fill="#FF9966"/>
+                <ellipse cx="175" cy="240" rx="15" ry="20" fill="#FF9966"/>
+                <path d="M 200 170 Q 230 150 240 180 Q 245 200 235 210" stroke="#FF9966" stroke-width="18" fill="none" stroke-linecap="round"/>
+            </svg>`,
+      2: `<svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
+                <rect width="300" height="300" fill="#B4E7F5"/>
+                <circle cx="80" cy="60" r="25" fill="#FFF9C4"/>
+                <rect y="240" width="300" height="60" fill="#A8D5BA"/>
+                <ellipse cx="150" cy="170" rx="70" ry="80" fill="#D2691E"/>
+                <circle cx="150" cy="110" r="55" fill="#D2691E"/>
+                <ellipse cx="110" cy="80" rx="30" ry="40" fill="#8B4513"/>
+                <ellipse cx="190" cy="80" rx="30" ry="40" fill="#8B4513"/>
+                <ellipse cx="135" cy="105" rx="10" ry="13" fill="white"/>
+                <circle cx="135" cy="108" r="6" fill="#000"/>
+                <ellipse cx="165" cy="105" rx="10" ry="13" fill="white"/>
+                <circle cx="165" cy="108" r="6" fill="#000"/>
+                <ellipse cx="150" cy="125" rx="12" ry="10" fill="#000"/>
+                <ellipse cx="120" cy="230" rx="18" ry="25" fill="#D2691E"/>
+                <ellipse cx="180" cy="230" rx="18" ry="25" fill="#D2691E"/>
+                <path d="M 80 150 Q 50 160 45 190" stroke="#D2691E" stroke-width="20" fill="none" stroke-linecap="round"/>
+            </svg>`,
+      3: `<svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
+                <rect width="300" height="300" fill="#E3F2FD"/>
+                <ellipse cx="220" cy="70" r="30" fill="#FFF" opacity="0.8"/>
+                <rect y="230" width="300" height="70" fill="#81C784"/>
+                <ellipse cx="150" cy="180" rx="65" ry="75" fill="#FFF"/>
+                <circle cx="150" cy="115" r="60" fill="#FFF"/>
+                <circle cx="115" cy="95" r="25" fill="#000"/>
+                <circle cx="185" cy="95" r="25" fill="#000"/>
+                <ellipse cx="130" cy="110" rx="12" ry="15" fill="#000"/>
+                <circle cx="130" cy="113" r="5" fill="#FFF"/>
+                <ellipse cx="170" cy="110" rx="12" ry="15" fill="#000"/>
+                <circle cx="170" cy="113" r="5" fill="#FFF"/>
+                <ellipse cx="150" cy="130" rx="10" ry="8" fill="#000"/>
+                <ellipse cx="150" cy="190" rx="40" ry="45" fill="#F5F5F5"/>
+                <ellipse cx="120" cy="240" rx="20" ry="25" fill="#000"/>
+                <ellipse cx="180" cy="240" rx="20" ry="25" fill="#000"/>
+                <circle cx="120" cy="245" r="15" fill="#FFF"/>
+                <circle cx="180" cy="245" r="15" fill="#FFF"/>
+            </svg>`,
+      4: `<svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
+                <rect width="300" height="300" fill="#FFF9C4"/>
+                <circle cx="240" cy="60" r="35" fill="#FFE082"/>
+                <rect y="250" width="300" height="50" fill="#C5E1A5"/>
+                <ellipse cx="150" cy="185" rx="55" ry="65" fill="#FFF"/>
+                <circle cx="150" cy="120" r="50" fill="#FFF"/>
+                <ellipse cx="130" cy="50" rx="18" ry="55" fill="#FFF"/>
+                <ellipse cx="130" cy="55" rx="12" ry="45" fill="#FFB6C1"/>
+                <ellipse cx="170" cy="50" rx="18" ry="55" fill="#FFF"/>
+                <ellipse cx="170" cy="55" rx="12" ry="45" fill="#FFB6C1"/>
+                <circle cx="135" cy="115" r="8" fill="#000"/>
+                <circle cx="165" cy="115" r="8" fill="#000"/>
+                <ellipse cx="150" cy="130" rx="8" ry="6" fill="#FFB6C1"/>
+                <ellipse cx="125" cy="235" rx="16" ry="22" fill="#FFF"/>
+                <ellipse cx="175" cy="235" rx="16" ry="22" fill="#FFF"/>
+                <circle cx="190" cy="180" r="18" fill="#FFF"/>
+            </svg>`,
+      5: `<svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
+                <rect width="300" height="300" fill="#A5D6A7"/>
+                <circle cx="70" cy="70" r="28" fill="#FFE082"/>
+                <rect y="245" width="300" height="55" fill="#66BB6A"/>
+                <ellipse cx="150" cy="180" rx="68" ry="78" fill="#8B4513"/>
+                <circle cx="150" cy="115" r="58" fill="#8B4513"/>
+                <circle cx="105" cy="85" r="28" fill="#A0522D"/>
+                <circle cx="195" cy="85" r="28" fill="#A0522D"/>
+                <circle cx="130" cy="110" r="10" fill="#000"/>
+                <circle cx="170" cy="110" r="10" fill="#000"/>
+                <ellipse cx="150" cy="130" rx="15" ry="12" fill="#654321"/>
+                <ellipse cx="150" cy="195" rx="45" ry="50" fill="#D2B48C"/>
+                <ellipse cx="120" cy="240" rx="22" ry="28" fill="#8B4513"/>
+                <ellipse cx="180" cy="240" rx="22" ry="28" fill="#8B4513"/>
+                <ellipse cx="120" cy="250" rx="18" ry="12" fill="#A0522D"/>
+                <ellipse cx="180" cy="250" rx="18" ry="12" fill="#A0522D"/>
+            </svg>`,
+      6: `<svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
+                <rect width="300" height="300" fill="#FFCCBC"/>
+                <circle cx="230" cy="80" r="32" fill="#FFEB3B"/>
+                <rect y="240" width="300" height="60" fill="#AED581"/>
+                <ellipse cx="150" cy="175" rx="60" ry="70" fill="#FF6F00"/>
+                <path d="M 150 110 L 100 40 L 120 110 Z" fill="#FF6F00"/>
+                <path d="M 150 110 L 200 40 L 180 110 Z" fill="#FF6F00"/>
+                <path d="M 112 75 L 105 50 L 120 85 Z" fill="#FFF"/>
+                <path d="M 188 75 L 195 50 L 180 85 Z" fill="#FFF"/>
+                <circle cx="150" cy="115" r="45" fill="#FF6F00"/>
+                <ellipse cx="135" cy="110" rx="8" ry="10" fill="#000"/>
+                <ellipse cx="165" cy="110" rx="8" ry="10" fill="#000"/>
+                <path d="M 150 120 L 145 128 L 155 128 Z" fill="#000"/>
+                <ellipse cx="150" cy="185" rx="38" ry="42" fill="#FFF"/>
+                <ellipse cx="125" cy="230" rx="17" ry="24" fill="#FF6F00"/>
+                <ellipse cx="175" cy="230" rx="17" ry="24" fill="#FF6F00"/>
+                <path d="M 90 160 Q 70 170 65 195" stroke="#FF6F00" stroke-width="16" fill="none" stroke-linecap="round"/>
+            </svg>`,
+      7: `<svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
+                <rect width="300" height="300" fill="#5C6BC0"/>
+                <circle cx="240" cy="60" r="35" fill="#FFF59D"/>
+                <ellipse cx="150" cy="160" rx="75" ry="95" fill="#8D6E63"/>
+                <circle cx="125" cy="130" r="35" fill="#FFF"/>
+                <circle cx="175" cy="130" r="35" fill="#FFF"/>
+                <circle cx="125" cy="130" r="22" fill="#FFB300"/>
+                <circle cx="175" cy="130" r="22" fill="#FFB300"/>
+                <circle cx="125" cy="130" r="12" fill="#000"/>
+                <circle cx="175" cy="130" r="12" fill="#000"/>
+                <circle cx="122" cy="127" r="4" fill="#FFF"/>
+                <circle cx="172" cy="127" r="4" fill="#FFF"/>
+                <path d="M 150 150 L 140 165 L 150 163 L 160 165 Z" fill="#FF6F00"/>
+                <path d="M 115 75 L 100 40 L 125 80 Z" fill="#8D6E63"/>
+                <path d="M 185 75 L 200 40 L 175 80 Z" fill="#8D6E63"/>
+                <ellipse cx="120" cy="230" rx="25" ry="18" fill="#FF6F00"/>
+                <ellipse cx="180" cy="230" rx="25" ry="18" fill="#FF6F00"/>
+                <ellipse cx="95" cy="150" rx="12" ry="35" fill="#6D4C41"/>
+                <ellipse cx="205" cy="150" rx="12" ry="35" fill="#6D4C41"/>
+            </svg>`,
+      8: `<svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
+                <rect width="300" height="300" fill="#B3E5FC"/>
+                <circle cx="80" cy="70" r="30" fill="#FFF"/>
+                <ellipse cx="260" cy="100" r="25" fill="#FFF" opacity="0.7"/>
+                <rect y="250" width="300" height="50" fill="#E1F5FE"/>
+                <ellipse cx="150" cy="180" rx="70" ry="85" fill="#000"/>
+                <ellipse cx="150" cy="190" rx="50" ry="60" fill="#FFF"/>
+                <circle cx="150" cy="110" r="55" fill="#000"/>
+                <ellipse cx="135" cy="105" rx="12" ry="15" fill="#FFF"/>
+                <circle cx="135" cy="108" r="7" fill="#000"/>
+                <circle cx="132" cy="105" r="3" fill="#FFF"/>
+                <ellipse cx="165" cy="105" rx="12" ry="15" fill="#FFF"/>
+                <circle cx="165" cy="108" r="7" fill="#000"/>
+                <circle cx="162" cy="105" r="3" fill="#FFF"/>
+                <ellipse cx="150" cy="125" rx="10" ry="7" fill="#FF9800"/>
+                <ellipse cx="90" cy="170" rx="18" ry="50" fill="#000"/>
+                <ellipse cx="210" cy="170" rx="18" ry="50" fill="#000"/>
+                <ellipse cx="135" cy="255" rx="20" ry="15" fill="#FF9800"/>
+                <ellipse cx="165" cy="255" rx="20" ry="15" fill="#FF9800"/>
+            </svg>`,
+      9: `<svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
+                <rect width="300" height="300" fill="#C8E6C9"/>
+                <circle cx="230" cy="70" r="32" fill="#FFD54F"/>
+                <rect y="235" width="300" height="65" fill="#A5D6A7"/>
+                <ellipse cx="150" cy="175" rx="62" ry="72" fill="#9E9E9E"/>
+                <circle cx="150" cy="115" r="52" fill="#9E9E9E"/>
+                <circle cx="105" cy="100" r="32" fill="#757575"/>
+                <circle cx="195" cy="100" r="32" fill="#757575"/>
+                <ellipse cx="105" cy="105" rx="22" ry="26" fill="#EEEEEE"/>
+                <ellipse cx="195" cy="105" rx="22" ry="26" fill="#EEEEEE"/>
+                <circle cx="130" cy="112" r="10" fill="#000"/>
+                <circle cx="170" cy="112" r="10" fill="#000"/>
+                <ellipse cx="150" cy="130" rx="18" ry="15" fill="#424242"/>
+                <ellipse cx="150" cy="190" rx="42" ry="48" fill="#BDBDBD"/>
+                <ellipse cx="125" cy="235" rx="20" ry="26" fill="#9E9E9E"/>
+                <ellipse cx="175" cy="235" rx="20" ry="26" fill="#9E9E9E"/>
+            </svg>`,
+      10: `<svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
+                <rect width="300" height="300" fill="#FFECB3"/>
+                <circle cx="250" cy="60" r="38" fill="#FFD54F"/>
+                <rect y="240" width="300" height="60" fill="#DCE775"/>
+                <circle cx="150" cy="120" r="80" fill="#FFB300"/>
+                <circle cx="110" cy="80" r="18" fill="#FFA000"/>
+                <circle cx="190" cy="80" r="18" fill="#FFA000"/>
+                <circle cx="90" cy="100" r="18" fill="#FFA000"/>
+                <circle cx="210" cy="100" r="18" fill="#FFA000"/>
+                <circle cx="80" cy="130" r="18" fill="#FFA000"/>
+                <circle cx="220" cy="130" r="18" fill="#FFA000"/>
+                <circle cx="85" cy="165" r="18" fill="#FFA000"/>
+                <circle cx="215" cy="165" r="18" fill="#FFA000"/>
+                <circle cx="150" cy="125" r="48" fill="#FF8F00"/>
+                <ellipse cx="150" cy="180" rx="58" ry="68" fill="#FF8F00"/>
+                <circle cx="135" cy="120" r="9" fill="#000"/>
+                <circle cx="165" cy="120" r="9" fill="#000"/>
+                <path d="M 150 135 L 145 142 L 155 142 Z" fill="#5D4037"/>
+                <ellipse cx="125" cy="235" rx="19" ry="25" fill="#FF8F00"/>
+                <ellipse cx="175" cy="235" rx="19" ry="25" fill="#FF8F00"/>
+            </svg>`
+    };
+
+    function generateLevelData(level) {
+      const config = levelConfigs[level];
+      const [min, max] = config.range;
+      const binaryDigits = config.binaryDigits;
+
+      const pairs = [];
+      const decimals = [];
+
+      for (let i = 0; i < config.pairs; i++) {
+        const decimal = min + i;
+        const binary = decimal.toString(2).padStart(binaryDigits, '0');
+        pairs.push({
+          binary,
+          decimal
+        });
+        decimals.push(decimal);
+      }
+
+      const allPieces = [...pairs];
+      const usedDecimals = new Set(decimals);
+
+      let distractorCount = 0;
+      while (distractorCount < config.distractors) {
+        const randomDecimal = min + Math.floor(Math.random() * (max - min + 10));
+        if (!usedDecimals.has(randomDecimal)) {
+          allPieces.push({
+            decimal: randomDecimal
+          });
+          usedDecimals.add(randomDecimal);
+          distractorCount++;
+        }
+      }
+
+      return {
+        pairs,
+        allPieces
+      };
+    }
+
+    function shuffleArray(arr) {
+      const result = [...arr];
+      for (let i = result.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [result[i], result[j]] = [result[j], result[i]];
+      }
+      return result;
+    }
+
+    async function onConfigChange(newConfig) {
+      config = newConfig;
+
+      const customFont = config.font_family || defaultConfig.font_family;
+      const baseFontStack = '"Arial", sans-serif';
+      if (customFont) {
+        document.body.style.fontFamily = `${customFont}, ${baseFontStack}`;
+      }
+
+      const bgColor = config.background_color || defaultConfig.background_color;
+      document.body.style.background = `linear-gradient(135deg, ${bgColor} 0%, #764ba2 100%)`;
+
+      document.getElementById('gameTitle').textContent = config.game_title || defaultConfig.game_title;
+      document.getElementById('startButtonText').textContent = config.start_button_text || defaultConfig.start_button_text;
+      document.getElementById('restartButtonText').textContent = config.restart_button_text || defaultConfig.restart_button_text;
+    }
+
+    function startGame() {
+      showCountdown(() => {
+        gameState.isActive = true;
+        gameState.score = 0;
+        gameState.matched = 0;
+        gameState.startTime = Date.now();
+        gameState.selectedPiece = null;
+        gameState.selectedSlot = null;
+
+        const levelConfig = levelConfigs[gameState.currentLevel];
+        gameState.timeLimit = levelConfig.time;
+        gameState.timeRemaining = levelConfig.time;
+
+        document.getElementById('startButton').style.display = 'none';
+        document.getElementById('stopButton').style.display = 'block';
+
+        updateStats();
+        createBoard();
+        createPieces();
+        createPreview();
+        startTimer();
+      });
+    }
+
+    function showCountdown(callback) {
+      const toast = document.getElementById('toastNotification');
+      let count = 3;
+
+      function displayCount() {
+        if (count > 0) {
+          playSound('countdown');
+
+          toast.innerHTML = `
+                        <div class="toast-icon">${count}</div>
+                        <p class="toast-text">Bersiap-siap...</p>
+                    `;
+          toast.className = 'toast countdown show';
+
+          setTimeout(() => {
+            count--;
+            displayCount();
+          }, 1000);
+        } else {
+          playSound('start');
+
+          toast.innerHTML = `
+                        <div class="toast-icon">🚀</div>
+                        <p class="toast-text">MULAI!</p>
+                    `;
+          toast.className = 'toast countdown show';
+
+          setTimeout(() => {
+            toast.className = 'toast';
+            callback();
+          }, 800);
+        }
+      }
+
+      displayCount();
+    }
+
+    function stopGame() {
+      gameState.isActive = false;
+      clearInterval(gameState.timerInterval);
+
+      document.getElementById('startButton').style.display = 'block';
+      document.getElementById('stopButton').style.display = 'none';
+    }
+
+    function restartGame() {
+      clearInterval(gameState.timerInterval);
+      gameState.isActive = false;
+      gameState.currentLevel = 1;
+      gameState.totalScore = 0;
+      gameState.score = 0;
+      gameState.matched = 0;
+      gameState.slots = [];
+      gameState.levelsPassed = [];
+      gameState.selectedPiece = null;
+      gameState.selectedSlot = null;
+
+      // Reset timer ke nilai awal level 1
+      const levelConfig = levelConfigs[1];
+      gameState.timeLimit = levelConfig.time;
+      gameState.timeRemaining = levelConfig.time;
+
+      document.getElementById('puzzleBoard').innerHTML = '';
+      document.getElementById('piecesGrid').innerHTML = '';
+      document.getElementById('previewGrid').innerHTML = '';
+
+      document.getElementById('startButton').style.display = 'block';
+      document.getElementById('stopButton').style.display = 'none';
+
+      updateStats();
+      updateTimerDisplay();
+    }
+
+    function nextLevel() {
+      if (gameState.currentLevel >= gameState.maxLevel) {
+        return;
+      }
+
+      clearInterval(gameState.timerInterval);
+      gameState.isActive = false;
+      gameState.currentLevel++;
+      gameState.matched = 0;
+      gameState.slots = [];
+      gameState.selectedPiece = null;
+      gameState.selectedSlot = null;
+
+      document.getElementById('puzzleBoard').innerHTML = '';
+      document.getElementById('piecesGrid').innerHTML = '';
+      document.getElementById('previewGrid').innerHTML = '';
+
+      startGame();
+    }
+
+    function createBoard() {
+      const board = document.getElementById('puzzleBoard');
+      board.innerHTML = '';
+      gameState.slots = [];
+
+      const levelData = generateLevelData(gameState.currentLevel);
+      const shuffledPairs = shuffleArray([...levelData.pairs]);
+
+      shuffledPairs.forEach((pair, index) => {
+        const slot = document.createElement('div');
+        slot.className = 'board-slot';
+        slot.dataset.binary = pair.binary;
+        slot.dataset.decimal = pair.decimal;
+        slot.dataset.index = index;
+
+        const digitCount = pair.binary.length;
+        const digitClass = digitCount >= 7 ? 'digits-7' : digitCount === 6 ? 'digits-6' : digitCount === 5 ? 'digits-5' : '';
+
+        slot.innerHTML = `
+                    <div class="binary-text ${digitClass}">${pair.binary}</div>
+                    <div class="binary-label">Binary Code</div>
+                `;
+
+        slot.addEventListener('click', () => handleSlotClick(slot));
+
+        slot.addEventListener('dragover', handleDragOver);
+        slot.addEventListener('drop', handleDrop);
+        slot.addEventListener('dragleave', handleDragLeave);
+
+        board.appendChild(slot);
+        gameState.slots.push({
+          matched: false,
+          pair: pair
+        });
+      });
+    }
+
+    function createPieces() {
+      const container = document.getElementById('piecesGrid');
+      container.innerHTML = '';
+
+      const levelData = generateLevelData(gameState.currentLevel);
+      const shuffledPieces = shuffleArray([...levelData.allPieces]);
+
+      shuffledPieces.forEach((piece, index) => {
+        const pieceEl = document.createElement('div');
+        pieceEl.className = 'puzzle-piece';
+        pieceEl.draggable = true;
+        pieceEl.dataset.decimal = piece.decimal;
+        pieceEl.style.background = pieceColors[index % pieceColors.length];
+
+        pieceEl.innerHTML = `
+                    <div class="piece-number">${piece.decimal}</div>
+                    <div class="piece-label">Decimal</div>
+                `;
+
+        pieceEl.addEventListener('click', () => handlePieceClick(pieceEl));
+
+        pieceEl.addEventListener('touchstart', handleTouchStart, {
+          passive: false
+        });
+        pieceEl.addEventListener('touchmove', handleTouchMove, {
+          passive: false
+        });
+        pieceEl.addEventListener('touchend', handleTouchEnd, {
+          passive: false
+        });
+        pieceEl.addEventListener('touchcancel', handleTouchCancel, {
+          passive: false
+        });
+
+        pieceEl.addEventListener('dragstart', handleDragStart);
+        pieceEl.addEventListener('dragend', handleDragEnd);
+
+        container.appendChild(pieceEl);
+      });
+    }
+
+    // Audio system
+    const audioContext = new(window.AudioContext || window.webkitAudioContext)();
+
+    let backgroundMusic = {
+      isPlaying: false,
+      oscillators: [],
+      gainNode: null,
+      intervalId: null
+    };
+
+    // HEROIC EPIC UPBEAT ADVENTURE MELODY
+    const melodyNotes = [{
+        freq: 523.25,
+        duration: 0.08
+      },
+      {
+        freq: 659.25,
+        duration: 0.08
+      },
+      {
+        freq: 783.99,
+        duration: 0.08
+      },
+      {
+        freq: 1046.50,
+        duration: 0.2
+      },
+      {
+        freq: 1174.66,
+        duration: 0.15
+      },
+      {
+        freq: 1318.51,
+        duration: 0.25
+      },
+      {
+        freq: 1046.50,
+        duration: 0.06
+      },
+      {
+        freq: 880.00,
+        duration: 0.06
+      },
+      {
+        freq: 1046.50,
+        duration: 0.06
+      },
+      {
+        freq: 1318.51,
+        duration: 0.12
+      },
+      {
+        freq: 1174.66,
+        duration: 0.08
+      },
+      {
+        freq: 1046.50,
+        duration: 0.08
+      },
+      {
+        freq: 880.00,
+        duration: 0.07
+      },
+      {
+        freq: 987.77,
+        duration: 0.07
+      },
+      {
+        freq: 1046.50,
+        duration: 0.07
+      },
+      {
+        freq: 1174.66,
+        duration: 0.07
+      },
+      {
+        freq: 1318.51,
+        duration: 0.07
+      },
+      {
+        freq: 1568.00,
+        duration: 0.2
+      },
+      {
+        freq: 1568.00,
+        duration: 0.08
+      },
+      {
+        freq: 1318.51,
+        duration: 0.08
+      },
+      {
+        freq: 1174.66,
+        duration: 0.08
+      },
+      {
+        freq: 1046.50,
+        duration: 0.12
+      },
+      {
+        freq: 880.00,
+        duration: 0.1
+      },
+      {
+        freq: 783.99,
+        duration: 0.06
+      },
+      {
+        freq: 783.99,
+        duration: 0.06
+      },
+      {
+        freq: 880.00,
+        duration: 0.08
+      },
+      {
+        freq: 1046.50,
+        duration: 0.06
+      },
+      {
+        freq: 1046.50,
+        duration: 0.06
+      },
+      {
+        freq: 1174.66,
+        duration: 0.08
+      },
+      {
+        freq: 1318.51,
+        duration: 0.05
+      },
+      {
+        freq: 1174.66,
+        duration: 0.05
+      },
+      {
+        freq: 1046.50,
+        duration: 0.05
+      },
+      {
+        freq: 1174.66,
+        duration: 0.05
+      },
+      {
+        freq: 1318.51,
+        duration: 0.05
+      },
+      {
+        freq: 1568.00,
+        duration: 0.15
+      },
+      {
+        freq: 1046.50,
+        duration: 0.08
+      },
+      {
+        freq: 1174.66,
+        duration: 0.08
+      },
+      {
+        freq: 1318.51,
+        duration: 0.08
+      },
+      {
+        freq: 1568.00,
+        duration: 0.12
+      },
+      {
+        freq: 1760.00,
+        duration: 0.2
+      },
+      {
+        freq: 1568.00,
+        duration: 0.1
+      },
+      {
+        freq: 1318.51,
+        duration: 0.1
+      },
+      {
+        freq: 1568.00,
+        duration: 0.1
+      },
+      {
+        freq: 1760.00,
+        duration: 0.15
+      },
+      {
+        freq: 2093.00,
+        duration: 0.3
+      },
+      {
+        freq: 1760.00,
+        duration: 0.12
+      },
+      {
+        freq: 1568.00,
+        duration: 0.12
+      },
+      {
+        freq: 1318.51,
+        duration: 0.12
+      },
+      {
+        freq: 1046.50,
+        duration: 0.2
+      }
+    ];
+
+    let currentNoteIndex = 0;
+
+    function playBackgroundMusic() {
+      if (backgroundMusic.isPlaying) return;
+
+      backgroundMusic.isPlaying = true;
+      backgroundMusic.gainNode = audioContext.createGain();
+      backgroundMusic.gainNode.connect(audioContext.destination);
+      backgroundMusic.gainNode.gain.value = 0.3;
+
+      function playNextNote() {
+        if (!backgroundMusic.isPlaying) return;
+
+        const note = melodyNotes[currentNoteIndex];
+        const oscillator = audioContext.createOscillator();
+        const noteGain = audioContext.createGain();
+
+        oscillator.type = 'sine';
+        oscillator.frequency.value = note.freq;
+
+        oscillator.connect(noteGain);
+        noteGain.connect(backgroundMusic.gainNode);
+
+        const now = audioContext.currentTime;
+        noteGain.gain.setValueAtTime(0.9, now);
+        noteGain.gain.exponentialRampToValueAtTime(0.01, now + note.duration);
+
+        oscillator.start(now);
+        oscillator.stop(now + note.duration);
+
+        currentNoteIndex = (currentNoteIndex + 1) % melodyNotes.length;
+
+        backgroundMusic.intervalId = setTimeout(playNextNote, note.duration * 1000);
+      }
+
+      playNextNote();
+    }
+
+    function stopBackgroundMusic() {
+      backgroundMusic.isPlaying = false;
+
+      if (backgroundMusic.intervalId) {
+        clearTimeout(backgroundMusic.intervalId);
+        backgroundMusic.intervalId = null;
+      }
+
+      if (backgroundMusic.gainNode) {
+        backgroundMusic.gainNode.gain.exponentialRampToValueAtTime(
+          0.01,
+          audioContext.currentTime + 0.5
+        );
+        setTimeout(() => {
+          if (backgroundMusic.gainNode) {
+            backgroundMusic.gainNode.disconnect();
+            backgroundMusic.gainNode = null;
+          }
+        }, 500);
+      }
+
+      currentNoteIndex = 0;
+    }
+
+    function playWarningBeep() {
+      const beepCount = 3;
+      for (let i = 0; i < beepCount; i++) {
+        setTimeout(() => {
+          const osc = audioContext.createOscillator();
+          const gain = audioContext.createGain();
+
+          osc.connect(gain);
+          gain.connect(audioContext.destination);
+
+          osc.type = 'sine';
+          osc.frequency.value = 1200;
+
+          gain.gain.setValueAtTime(0.4, audioContext.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.15);
+
+          osc.start(audioContext.currentTime);
+          osc.stop(audioContext.currentTime + 0.15);
+        }, i * 200);
+      }
+    }
+
+    function playSound(type) {
+      const oscillator = audioContext.createOscillator();
+      const gainNode = audioContext.createGain();
+
+      oscillator.connect(gainNode);
+      gainNode.connect(audioContext.destination);
+
+      switch (type) {
+        case 'countdown':
+          oscillator.frequency.value = 800;
+          gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+          gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+          oscillator.start(audioContext.currentTime);
+          oscillator.stop(audioContext.currentTime + 0.1);
+          break;
+
+        case 'start':
+          oscillator.frequency.value = 1200;
+          gainNode.gain.setValueAtTime(0.4, audioContext.currentTime);
+          gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+          oscillator.start(audioContext.currentTime);
+          oscillator.stop(audioContext.currentTime + 0.3);
+
+          setTimeout(() => {
+            const osc2 = audioContext.createOscillator();
+            const gain2 = audioContext.createGain();
+            osc2.connect(gain2);
+            gain2.connect(audioContext.destination);
+            osc2.frequency.value = 1600;
+            gain2.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gain2.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.2);
+            osc2.start(audioContext.currentTime);
+            osc2.stop(audioContext.currentTime + 0.2);
+          }, 100);
+          break;
+
+        case 'success':
+          [523, 659, 784, 1047].forEach((freq, i) => {
+            setTimeout(() => {
+              const osc = audioContext.createOscillator();
+              const gain = audioContext.createGain();
+              osc.connect(gain);
+              gain.connect(audioContext.destination);
+              osc.frequency.value = freq;
+              gain.gain.setValueAtTime(0.2, audioContext.currentTime);
+              gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.15);
+              osc.start(audioContext.currentTime);
+              osc.stop(audioContext.currentTime + 0.15);
+            }, i * 80);
+          });
+          break;
+
+        case 'error':
+          oscillator.frequency.setValueAtTime(400, audioContext.currentTime);
+          oscillator.frequency.exponentialRampToValueAtTime(200, audioContext.currentTime + 0.2);
+          gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+          gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.2);
+          oscillator.start(audioContext.currentTime);
+          oscillator.stop(audioContext.currentTime + 0.2);
+          break;
+
+        case 'click':
+          oscillator.frequency.value = 600;
+          gainNode.gain.setValueAtTime(0.15, audioContext.currentTime);
+          gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.05);
+          oscillator.start(audioContext.currentTime);
+          oscillator.stop(audioContext.currentTime + 0.05);
+          break;
+
+        case 'longpress':
+          oscillator.frequency.value = 900;
+          gainNode.gain.setValueAtTime(0.2, audioContext.currentTime);
+          gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.15);
+          oscillator.start(audioContext.currentTime);
+          oscillator.stop(audioContext.currentTime + 0.15);
+          break;
+
+        case 'complete':
+          [523, 659, 784, 1047, 1319].forEach((freq, i) => {
+            setTimeout(() => {
+              const osc = audioContext.createOscillator();
+              const gain = audioContext.createGain();
+              osc.connect(gain);
+              gain.connect(audioContext.destination);
+              osc.frequency.value = freq;
+              gain.gain.setValueAtTime(0.25, audioContext.currentTime);
+              gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+              osc.start(audioContext.currentTime);
+              osc.stop(audioContext.currentTime + 0.3);
+            }, i * 100);
+          });
+          break;
+
+        case 'timewarn':
+          oscillator.frequency.value = 1000;
+          oscillator.type = 'triangle';
+          gainNode.gain.setValueAtTime(0.2, audioContext.currentTime);
+          gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+          oscillator.start(audioContext.currentTime);
+          oscillator.stop(audioContext.currentTime + 0.1);
+          break;
+
+        case 'boom':
+          // Create explosive BOOM sound with multiple layers
+
+          // Layer 1: Deep bass explosion
+          const bass = audioContext.createOscillator();
+          const bassGain = audioContext.createGain();
+          bass.connect(bassGain);
+          bassGain.connect(audioContext.destination);
+          bass.type = 'sine';
+          bass.frequency.setValueAtTime(80, audioContext.currentTime);
+          bass.frequency.exponentialRampToValueAtTime(20, audioContext.currentTime + 0.8);
+          bassGain.gain.setValueAtTime(0.8, audioContext.currentTime);
+          bassGain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.8);
+          bass.start(audioContext.currentTime);
+          bass.stop(audioContext.currentTime + 0.8);
+
+          // Layer 2: Mid-range punch
+          const mid = audioContext.createOscillator();
+          const midGain = audioContext.createGain();
+          mid.connect(midGain);
+          midGain.connect(audioContext.destination);
+          mid.type = 'triangle';
+          mid.frequency.setValueAtTime(200, audioContext.currentTime);
+          mid.frequency.exponentialRampToValueAtTime(40, audioContext.currentTime + 0.5);
+          midGain.gain.setValueAtTime(0.5, audioContext.currentTime);
+          midGain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+          mid.start(audioContext.currentTime);
+          mid.stop(audioContext.currentTime + 0.5);
+
+          // Layer 3: High frequency crack
+          const high = audioContext.createOscillator();
+          const highGain = audioContext.createGain();
+          high.connect(highGain);
+          highGain.connect(audioContext.destination);
+          high.type = 'square';
+          high.frequency.setValueAtTime(1200, audioContext.currentTime);
+          high.frequency.exponentialRampToValueAtTime(100, audioContext.currentTime + 0.15);
+          highGain.gain.setValueAtTime(0.3, audioContext.currentTime);
+          highGain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.15);
+          high.start(audioContext.currentTime);
+          high.stop(audioContext.currentTime + 0.15);
+
+          // Layer 4: Noise burst for explosion texture
+          const noiseBuffer = audioContext.createBuffer(1, audioContext.sampleRate * 0.5, audioContext.sampleRate);
+          const noiseData = noiseBuffer.getChannelData(0);
+          for (let i = 0; i < noiseBuffer.length; i++) {
+            noiseData[i] = (Math.random() * 2 - 1) * Math.exp(-i / (audioContext.sampleRate * 0.1));
+          }
+          const noiseSource = audioContext.createBufferSource();
+          const noiseGain = audioContext.createGain();
+          noiseSource.buffer = noiseBuffer;
+          noiseSource.connect(noiseGain);
+          noiseGain.connect(audioContext.destination);
+          noiseGain.gain.setValueAtTime(0.4, audioContext.currentTime);
+          noiseGain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+          noiseSource.start(audioContext.currentTime);
+
+          // Layer 5: Reverb tail (simulated with delayed oscillators)
+          for (let i = 0; i < 3; i++) {
+            setTimeout(() => {
+              const echo = audioContext.createOscillator();
+              const echoGain = audioContext.createGain();
+              echo.connect(echoGain);
+              echoGain.connect(audioContext.destination);
+              echo.type = 'sine';
+              echo.frequency.value = 60 - (i * 10);
+              echoGain.gain.setValueAtTime(0.15 * (1 - i * 0.3), audioContext.currentTime);
+              echoGain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+              echo.start(audioContext.currentTime);
+              echo.stop(audioContext.currentTime + 0.3);
+            }, i * 100);
+          }
+          break;
+      }
+    }
+
+    function handleTouchStart(e) {
+      if (!gameState.isActive) return;
+
+      const piece = e.currentTarget;
+      if (piece.classList.contains('used')) return;
+
+      const touch = e.touches[0];
+      const rect = piece.getBoundingClientRect();
+
+      touchState.startX = touch.clientX;
+      touchState.startY = touch.clientY;
+      touchState.offsetX = touch.clientX - rect.left;
+      touchState.offsetY = touch.clientY - rect.top;
+      touchState.draggedElement = piece;
+
+      createTouchHighlight(touch.clientX, touch.clientY);
+
+      playSound('click');
+
+      touchState.longPressTimer = setTimeout(() => {
+        startTouchDrag(piece, touch);
+      }, 300);
+
+      piece.classList.add('long-press-active');
+    }
+
+    function handleTouchMove(e) {
+      if (touchState.longPressTimer) {
+        const touch = e.touches[0];
+        const moveDistance = Math.sqrt(
+          Math.pow(touch.clientX - touchState.startX, 2) +
+          Math.pow(touch.clientY - touchState.startY, 2)
+        );
+
+        if (moveDistance > 15) {
+          cancelTouchDrag();
+        }
+      }
+
+      if (touchState.isDragging) {
+        e.preventDefault();
+        const touch = e.touches[0];
+
+        if (touchState.dragClone) {
+          touchState.dragClone.style.left = (touch.clientX - touchState.offsetX) + 'px';
+          touchState.dragClone.style.top = (touch.clientY - touchState.offsetY) + 'px';
+        }
+
+        if (touchState.touchHighlight) {
+          touchState.touchHighlight.style.left = touch.clientX + 'px';
+          touchState.touchHighlight.style.top = touch.clientY + 'px';
+        }
+
+        updateSlotHighlight(touch.clientX, touch.clientY);
+      }
+    }
+
+    function handleTouchEnd(e) {
+      if (touchState.isDragging) {
+        e.preventDefault();
+        const touch = e.changedTouches[0];
+
+        const elementUnderTouch = document.elementFromPoint(touch.clientX, touch.clientY);
+        const slot = elementUnderTouch?.closest('.board-slot');
+
+        if (slot && !slot.classList.contains('matched')) {
+          attemptTouchMatch(slot);
+        }
+
+        endTouchDrag();
+      } else {
+        cancelTouchDrag();
+      }
+    }
+
+    function handleTouchCancel(e) {
+      cancelTouchDrag();
+    }
+
+    function createTouchHighlight(x, y) {
+      removeTouchHighlight();
+
+      const highlight = document.createElement('div');
+      highlight.className = 'touch-highlight';
+      highlight.style.left = x + 'px';
+      highlight.style.top = y + 'px';
+      document.body.appendChild(highlight);
+
+      touchState.touchHighlight = highlight;
+    }
+
+    function removeTouchHighlight() {
+      if (touchState.touchHighlight) {
+        touchState.touchHighlight.remove();
+        touchState.touchHighlight = null;
+      }
+    }
+
+    function startTouchDrag(piece, touch) {
+      touchState.isDragging = true;
+
+      playSound('longpress');
+
+      const clone = piece.cloneNode(true);
+      clone.className = 'drag-clone';
+      clone.style.width = piece.offsetWidth + 'px';
+      clone.style.height = piece.offsetHeight + 'px';
+      clone.style.left = (touch.clientX - touchState.offsetX) + 'px';
+      clone.style.top = (touch.clientY - touchState.offsetY) + 'px';
+      clone.style.background = piece.style.background;
+
+      document.body.appendChild(clone);
+      touchState.dragClone = clone;
+
+      piece.style.opacity = '0.3';
+      piece.classList.remove('long-press-active');
+
+      if (navigator.vibrate) {
+        navigator.vibrate(50);
+      }
+    }
+
+    function updateSlotHighlight(x, y) {
+      const elementUnderTouch = document.elementFromPoint(x, y);
+      const slot = elementUnderTouch?.closest('.board-slot');
+
+      document.querySelectorAll('.board-slot').forEach(s => {
+        s.classList.remove('drag-over');
+      });
+
+      if (slot && !slot.classList.contains('matched')) {
+        slot.classList.add('drag-over');
+      }
+    }
+
+    function attemptTouchMatch(slot) {
+      const pieceDecimal = parseInt(touchState.draggedElement.dataset.decimal);
+      const slotDecimal = parseInt(slot.dataset.decimal);
+      const slotIndex = parseInt(slot.dataset.index);
+
+      if (pieceDecimal === slotDecimal) {
+        handleCorrectMatch(slot, pieceDecimal, slotIndex);
+        touchState.draggedElement.classList.add('used');
+
+        if (navigator.vibrate) {
+          navigator.vibrate([50, 100, 50]);
+        }
+      } else {
+        handleWrongMatch(slot);
+
+        if (navigator.vibrate) {
+          navigator.vibrate([100, 50, 100]);
+        }
+      }
+    }
+
+    function endTouchDrag() {
+      if (touchState.dragClone) {
+        touchState.dragClone.remove();
+        touchState.dragClone = null;
+      }
+
+      if (touchState.draggedElement) {
+        touchState.draggedElement.style.opacity = '';
+        touchState.draggedElement.classList.remove('long-press-active');
+      }
+
+      document.querySelectorAll('.board-slot').forEach(s => {
+        s.classList.remove('drag-over');
+      });
+
+      removeTouchHighlight();
+
+      touchState.isDragging = false;
+      touchState.draggedElement = null;
+      touchState.longPressTimer = null;
+    }
+
+    function cancelTouchDrag() {
+      if (touchState.longPressTimer) {
+        clearTimeout(touchState.longPressTimer);
+        touchState.longPressTimer = null;
+      }
+
+      if (touchState.draggedElement) {
+        touchState.draggedElement.classList.remove('long-press-active');
+      }
+
+      removeTouchHighlight();
+
+      if (!touchState.isDragging) {
+        touchState.draggedElement = null;
+      }
+    }
+
+    function createPreview() {
+      const preview = document.getElementById('previewGrid');
+      preview.innerHTML = '';
+
+      for (let i = 0; i < 9; i++) {
+        const box = document.createElement('div');
+        box.className = 'preview-cell';
+        box.dataset.index = i;
+        box.textContent = '🔒';
+        preview.appendChild(box);
+      }
+    }
+
+    function handlePieceClick(pieceEl) {
+      if (!gameState.isActive) return;
+      if (pieceEl.classList.contains('used')) return;
+
+      if (gameState.selectedPiece) {
+        gameState.selectedPiece.classList.remove('selected');
+      }
+
+      gameState.selectedPiece = pieceEl;
+      pieceEl.classList.add('selected');
+
+      if (gameState.selectedSlot) {
+        attemptMatch();
+      }
+    }
+
+    function handleSlotClick(slotEl) {
+      if (!gameState.isActive) return;
+      if (slotEl.classList.contains('matched')) return;
+
+      if (gameState.selectedSlot) {
+        gameState.selectedSlot.classList.remove('selected');
+      }
+
+      gameState.selectedSlot = slotEl;
+      slotEl.classList.add('selected');
+
+      if (gameState.selectedPiece) {
+        attemptMatch();
+      }
+    }
+
+    function attemptMatch() {
+      const pieceDecimal = parseInt(gameState.selectedPiece.dataset.decimal);
+      const slotDecimal = parseInt(gameState.selectedSlot.dataset.decimal);
+      const slotIndex = parseInt(gameState.selectedSlot.dataset.index);
+
+      gameState.selectedPiece.classList.remove('selected');
+      gameState.selectedSlot.classList.remove('selected');
+
+      if (pieceDecimal === slotDecimal) {
+        handleCorrectMatch(gameState.selectedSlot, pieceDecimal, slotIndex);
+        gameState.selectedPiece.classList.add('used');
+      } else {
+        handleWrongMatch(gameState.selectedSlot);
+      }
+
+      gameState.selectedPiece = null;
+      gameState.selectedSlot = null;
+    }
+
+    function handleDragStart(e) {
+      e.target.classList.add('dragging');
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', e.target.dataset.decimal);
+    }
+
+    function handleDragEnd(e) {
+      e.target.classList.remove('dragging');
+    }
+
+    function handleDragOver(e) {
+      if (!gameState.isActive) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+      e.currentTarget.classList.add('drag-over');
+    }
+
+    function handleDragLeave(e) {
+      e.currentTarget.classList.remove('drag-over');
+    }
+
+    function handleDrop(e) {
+      e.preventDefault();
+      const slot = e.currentTarget;
+      slot.classList.remove('drag-over');
+
+      if (slot.classList.contains('matched')) return;
+
+      const droppedDecimal = parseInt(e.dataTransfer.getData('text/plain'));
+      const expectedDecimal = parseInt(slot.dataset.decimal);
+      const slotIndex = parseInt(slot.dataset.index);
+
+      if (droppedDecimal === expectedDecimal) {
+        handleCorrectMatch(slot, droppedDecimal, slotIndex);
+
+        const pieces = document.querySelectorAll('.puzzle-piece');
+        pieces.forEach(piece => {
+          if (parseInt(piece.dataset.decimal) === droppedDecimal) {
+            piece.classList.add('used');
+          }
+        });
+      } else {
+        handleWrongMatch(slot);
+      }
+    }
+
+    function handleCorrectMatch(slot, decimal, slotIndex) {
+      slot.classList.add('matched');
+
+      playSound('success');
+
+      const img = document.createElement('div');
+      img.className = 'puzzle-image';
+      img.style.background = pieceColors[slotIndex];
+      slot.appendChild(img);
+
+      const numDisplay = document.createElement('div');
+      numDisplay.className = 'matched-display';
+      numDisplay.textContent = decimal;
+      slot.appendChild(numDisplay);
+
+      gameState.slots[slotIndex].matched = true;
+      gameState.matched++;
+      gameState.score += 100;
+
+      const previewBox = document.querySelector(`.preview-cell[data-index="${slotIndex}"]`);
+      previewBox.classList.add('unlocked');
+
+      const row = Math.floor(slotIndex / 3);
+      const col = slotIndex % 3;
+
+      const currentPuzzleImage = puzzleImages[gameState.currentLevel] || puzzleImages[1];
+
+      const imageContainer = document.createElement('div');
+      imageContainer.className = 'preview-image';
+      imageContainer.innerHTML = currentPuzzleImage;
+
+      imageContainer.style.left = `-${col * 100}%`;
+      imageContainer.style.top = `-${row * 100}%`;
+
+      previewBox.appendChild(imageContainer);
+      previewBox.innerHTML += `<div class="preview-number">${decimal}</div>`;
+
+      showToast('success');
+      updateStats();
+
+      if (gameState.matched === 9) {
+        setTimeout(() => {
+          playSound('complete');
+          showPictureReveal();
+        }, 800);
+      }
+    }
+
+    function handleWrongMatch(slot) {
+      slot.classList.add('error');
+
+      playSound('error');
+
+      gameState.score = Math.max(0, gameState.score - 20);
+      showToast('error');
+      updateStats();
+
+      setTimeout(() => {
+        slot.classList.remove('error');
+      }, 500);
+    }
+
+    function showToast(type) {
+      const toast = document.getElementById('toastNotification');
+
+      if (type === 'success') {
+        const successMsg = config.success_message || defaultConfig.success_message;
+        toast.innerHTML = `
+                    <div class="toast-icon">✅</div>
+                    <p class="toast-text">${successMsg}</p>
+                `;
+        toast.className = 'toast success show';
+      } else if (type === 'error') {
+        const errorMsg = config.error_message || defaultConfig.error_message;
+        toast.innerHTML = `
+                    <div class="toast-icon">❌</div>
+                    <p class="toast-text">${errorMsg}</p>
+                `;
+        toast.className = 'toast error show';
+      }
+
+      setTimeout(() => {
+        toast.className = 'toast';
+      }, 1500);
+    }
+
+    function showPictureReveal() {
+      const modal = document.getElementById('pictureRevealModal');
+      const imageContainer = document.getElementById('pictureRevealImage');
+      const messageEl = document.getElementById('pictureRevealMessage');
+
+      const currentPuzzleImage = puzzleImages[gameState.currentLevel] || puzzleImages[1];
+      imageContainer.innerHTML = currentPuzzleImage;
+
+      const levelConfig = levelConfigs[gameState.currentLevel];
+      messageEl.textContent = `Luar biasa! Kamu berhasil menyusun gambar Level ${gameState.currentLevel} - ${levelConfig.name}! 🎨✨`;
+
+      modal.classList.add('show');
+    }
+
+    function closePictureReveal() {
+      const modal = document.getElementById('pictureRevealModal');
+      modal.classList.remove('show');
+
+      setTimeout(() => {
+        handleGameComplete();
+      }, 300);
+    }
+
+    function handleGameComplete() {
+      gameState.isActive = false;
+      clearInterval(gameState.timerInterval);
+
+      const timeUsed = gameState.timeLimit - gameState.timeRemaining;
+      const minutes = Math.floor(timeUsed / 60);
+      const seconds = timeUsed % 60;
+      const timeString = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+
+      let rating = '⭐⭐⭐';
+      let ratingText = 'Sempurna!';
+
+      const percentTimeUsed = (timeUsed / gameState.timeLimit) * 100;
+
+      if (percentTimeUsed > 80) {
+        rating = '⭐';
+        ratingText = 'Selesai tepat waktu!';
+      } else if (percentTimeUsed > 60) {
+        rating = '⭐⭐';
+        ratingText = 'Bagus!';
+      }
+
+      const timeBonus = gameState.timeRemaining * 10;
+      gameState.score += timeBonus;
+
+      const levelBonus = gameState.currentLevel * 100;
+      gameState.score += levelBonus;
+
+      gameState.totalScore += gameState.score;
+
+      if (!gameState.levelsPassed.includes(gameState.currentLevel)) {
+        gameState.levelsPassed.push(gameState.currentLevel);
+      }
+
+      const isFinalLevel = gameState.currentLevel === gameState.maxLevel;
+
+      showRewardModal(timeString, rating, ratingText, true, isFinalLevel);
+    }
+
+    function showGameOverModal(timeString) {
+      const rating = '⭐';
+      const ratingText = 'Waktu Habis!';
+      showRewardModal(timeString, rating, ratingText, false, false);
+    }
+
+    function showRewardModal(timeString, rating, ratingText, isComplete, isFinalLevel) {
+      const modal = document.getElementById('rewardModal');
+      const statsContainer = document.getElementById('rewardStats');
+      const messageEl = document.getElementById('rewardMessage');
+      const titleEl = document.getElementById('rewardTitle');
+      const subtitleEl = document.getElementById('rewardSubtitle');
+      const starsEl = document.getElementById('rewardStars');
+      const buttonsContainer = document.getElementById('rewardButtons');
+
+      const levelConfig = levelConfigs[gameState.currentLevel];
+
+      if (isComplete) {
+        if (isFinalLevel) {
+          titleEl.textContent = '🎊 JUARA! 🎊';
+          subtitleEl.textContent = 'Semua Level Berhasil Diselesaikan!';
+          messageEl.textContent = `${ratingText} Kamu telah menyelesaikan semua 10 level! Luar biasa! 🏆✨`;
+        } else {
+          titleEl.textContent = `Level ${gameState.currentLevel} Selesai!`;
+          subtitleEl.textContent = `${levelConfig.name} ✨`;
+          messageEl.textContent = `${ratingText} Kamu berhasil mencocokkan semua kepingan puzzle! Siap lanjut ke level berikutnya? 🎉`;
+        }
+      } else {
+        titleEl.textContent = 'Waktu Habis!';
+        subtitleEl.textContent = `Level ${gameState.currentLevel} - ${levelConfig.name}`;
+        messageEl.textContent = `${ratingText} Kamu berhasil mencocokkan ${gameState.matched} dari 9 kepingan puzzle. Coba lagi! 💪`;
+      }
+
+      let statsHTML = `
+                <div class="reward-stat-row">
+                    <span class="reward-stat-label">🎯 Level:</span>
+                    <span class="reward-stat-value">${gameState.currentLevel} - ${levelConfig.name}</span>
+                </div>
+                <div class="reward-stat-row">
+                    <span class="reward-stat-label">⏱️ Waktu:</span>
+                    <span class="reward-stat-value">${timeString}</span>
+                </div>
+                <div class="reward-stat-row">
+                    <span class="reward-stat-label">🏆 Skor Level:</span>
+                    <span class="reward-stat-value">${gameState.score}</span>
+                </div>
+            `;
+
+      if (gameState.currentLevel > 1 || isFinalLevel) {
+        statsHTML += `
+                    <div class="reward-stat-row">
+                        <span class="reward-stat-label">💎 Total Skor:</span>
+                        <span class="reward-stat-value">${gameState.totalScore}</span>
+                    </div>
+                `;
+      }
+
+      statsHTML += `
+                <div class="reward-stat-row">
+                    <span class="reward-stat-label">✅ Puzzle:</span>
+                    <span class="reward-stat-value">${gameState.matched}/9</span>
+                </div>
+            `;
+
+      statsContainer.innerHTML = statsHTML;
+      starsEl.textContent = rating;
+
+      if (isComplete && !isFinalLevel) {
+        buttonsContainer.innerHTML = `
+                    <button class="reward-button next" onclick="nextLevelFromModal()">
+                        Level Berikutnya ➡️
+                    </button>
+                    <button class="reward-button retry" onclick="closeRewardModal()">
+                        Main Ulang 🔄
+                    </button>
+                `;
+      } else if (isFinalLevel) {
+        buttonsContainer.innerHTML = `
+                    <button class="reward-button" onclick="closeRewardModal()">
+                        Main Lagi dari Level 1 🎮
+                    </button>
+                `;
+      } else {
+        buttonsContainer.innerHTML = `
+                    <button class="reward-button" onclick="retryLevel()">
+                        Coba Level Ini Lagi 🔄
+                    </button>
+                    <button class="reward-button retry" onclick="closeRewardModal()">
+                        Mulai dari Awal 🏁
+                    </button>
+                `;
+      }
+
+      modal.classList.add('show');
+    }
+
+    function closeRewardModal() {
+      const modal = document.getElementById('rewardModal');
+      modal.classList.remove('show');
+      restartGame();
+    }
+
+    function nextLevelFromModal() {
+      const modal = document.getElementById('rewardModal');
+      modal.classList.remove('show');
+      nextLevel();
+    }
+
+    function retryLevel() {
+      const modal = document.getElementById('rewardModal');
+      modal.classList.remove('show');
+
+      clearInterval(gameState.timerInterval);
+      gameState.isActive = false;
+      gameState.score = 0;
+      gameState.matched = 0;
+      gameState.slots = [];
+      gameState.selectedPiece = null;
+      gameState.selectedSlot = null;
+
+      document.getElementById('puzzleBoard').innerHTML = '';
+      document.getElementById('piecesGrid').innerHTML = '';
+      document.getElementById('previewGrid').innerHTML = '';
+
+      startGame();
+    }
+
+    function startTimer() {
+      clearInterval(gameState.timerInterval);
+
+      updateTimerDisplay();
+
+      let hasPlayedWarning = false;
+
+      gameState.timerInterval = setInterval(() => {
+        if (!gameState.isActive) return;
+
+        gameState.timeRemaining--;
+        updateTimerDisplay();
+
+        if (gameState.timeRemaining <= 10 && gameState.timeRemaining > 0) {
+          playSound('timewarn');
+
+          if (!hasPlayedWarning) {
+            playWarningBeep();
+            hasPlayedWarning = true;
+          }
+        }
+
+        if (gameState.timeRemaining <= 0) {
+          handleTimeUp();
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const minutes = Math.floor(gameState.timeRemaining / 60).toString().padStart(2, '0');
+      const seconds = (gameState.timeRemaining % 60).toString().padStart(2, '0');
+      document.getElementById('timerDisplay').textContent = `${minutes}:${seconds}`;
+    }
+
+    function handleTimeUp() {
+      gameState.isActive = false;
+      clearInterval(gameState.timerInterval);
+
+      // Play explosive BOOM sound
+      playSound('boom');
+
+      const actualElapsed = gameState.timeLimit - gameState.timeRemaining;
+      const minutes = Math.floor(actualElapsed / 60);
+      const seconds = actualElapsed % 60;
+      const timeString = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+
+      showGameOverModal(timeString);
+    }
+
+    function updateStats() {
+      const levelConfig = levelConfigs[gameState.currentLevel];
+      document.getElementById('levelDisplay').textContent = `${gameState.currentLevel}`;
+      document.getElementById('scoreDisplay').textContent = gameState.score;
+      document.getElementById('progressDisplay').textContent = `${gameState.matched}/9`;
+    }
+
+    let lastScrollY = 0;
+    window.addEventListener('scroll', () => {
+      const timer = document.querySelector('.timer-display-center');
+      const controlPanel = document.querySelector('.control-panel');
+      const controlPanelBottom = controlPanel.getBoundingClientRect().bottom;
+
+      if (controlPanelBottom < 0) {
+        timer.classList.add('sticky-top');
+      } else {
+        timer.classList.remove('sticky-top');
+      }
+
+      lastScrollY = window.scrollY;
+    });
+
+    document.getElementById('startButton').addEventListener('click', () => {
+      playSound('click');
+      startGame();
+    });
+    document.getElementById('stopButton').addEventListener('click', () => {
+      playSound('click');
+      stopGame();
+    });
+    document.getElementById('restartButton').addEventListener('click', () => {
+      playSound('click');
+      restartGame();
+    });
+
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange,
+        mapToCapabilities: (config) => ({
+          recolorables: [{
+              get: () => config.background_color || defaultConfig.background_color,
+              set: (value) => {
+                config.background_color = value;
+                window.elementSdk.setConfig({
+                  background_color: value
+                });
+              }
+            },
+            {
+              get: () => config.board_color || defaultConfig.board_color,
+              set: (value) => {
+                config.board_color = value;
+                window.elementSdk.setConfig({
+                  board_color: value
+                });
+              }
+            },
+            {
+              get: () => config.piece_color || defaultConfig.piece_color,
+              set: (value) => {
+                config.piece_color = value;
+                window.elementSdk.setConfig({
+                  piece_color: value
+                });
+              }
+            },
+            {
+              get: () => config.button_color || defaultConfig.button_color,
+              set: (value) => {
+                config.button_color = value;
+                window.elementSdk.setConfig({
+                  button_color: value
+                });
+              }
+            },
+            {
+              get: () => config.text_color || defaultConfig.text_color,
+              set: (value) => {
+                config.text_color = value;
+                window.elementSdk.setConfig({
+                  text_color: value
+                });
+              }
+            }
+          ],
+          borderables: [],
+          fontEditable: {
+            get: () => config.font_family || defaultConfig.font_family,
+            set: (value) => {
+              config.font_family = value;
+              window.elementSdk.setConfig({
+                font_family: value
+              });
+            }
+          },
+          fontSizeable: undefined
+        }),
+        mapToEditPanelValues: (config) => new Map([
+          ["game_title", config.game_title || defaultConfig.game_title],
+          ["instruction_text", config.instruction_text || defaultConfig.instruction_text],
+          ["start_button_text", config.start_button_text || defaultConfig.start_button_text],
+          ["restart_button_text", config.restart_button_text || defaultConfig.restart_button_text],
+          ["success_message", config.success_message || defaultConfig.success_message],
+          ["error_message", config.error_message || defaultConfig.error_message],
+          ["complete_message", config.complete_message || defaultConfig.complete_message]
+        ])
+      });
+    }
+  </script>
+  <script>
+    (function() {
+      function c() {
+        var b = a.contentDocument || a.contentWindow.document;
+        if (b) {
+          var d = b.createElement('script');
+          d.innerHTML = "window.__CF$cv$params={r:'9a49f564931a8368',t:'MTc2NDE2NjExNC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";
+          b.getElementsByTagName('head')[0].appendChild(d)
+        }
+      }
+      if (document.body) {
+        var a = document.createElement('iframe');
+        a.height = 1;
+        a.width = 1;
+        a.style.position = 'absolute';
+        a.style.top = 0;
+        a.style.left = 0;
+        a.style.border = 'none';
+        a.style.visibility = 'hidden';
+        document.body.appendChild(a);
+        if ('loading' !== document.readyState) c();
+        else if (window.addEventListener) document.addEventListener('DOMContentLoaded', c);
+        else {
+          var e = document.onreadystatechange || function() {};
+          document.onreadystatechange = function(b) {
+            e(b);
+            'loading' !== document.readyState && (document.onreadystatechange = e, c())
+          }
+        }
+      }
+    })();
+  </script>
+</body>
+
+</html>
